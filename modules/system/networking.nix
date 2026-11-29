@@ -170,7 +170,7 @@
     serviceConfig = {
       Type = "oneshot";
       TimeoutStartSec = "45min";
-      ExecStart = "${pkgs.nushell}/bin/nu --no-config-file ${../files/mihomo/connect-vpn.nu} /run/mihomo/controller.sock";
+      ExecStart = "${pkgs.nushell}/bin/nu --no-config-file ${./files/mihomo/connect-vpn.nu} /run/mihomo/controller.sock";
     };
   };
 

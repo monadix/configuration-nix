@@ -17,11 +17,11 @@ _lock-pi-extensions action:
     work=$(mktemp -d)
     trap 'rm -rf "$work"' EXIT
     cp "$(nix build --no-link --print-out-paths .#pi-extensions-manifest)/package.json" "$work/"
-    if test -f common/agents/pi/extensions/package-lock.json; then
-        cp common/agents/pi/extensions/package-lock.json "$work/"
+    if test -f modules/home/agents/pi/extensions/package-lock.json; then
+        cp modules/home/agents/pi/extensions/package-lock.json "$work/"
     fi
     WORK="$work" ACTION="{{action}}" nix develop .#pi-extensions --command bash -c '
         cd "$WORK"
         npm "$ACTION" --package-lock-only --ignore-scripts --legacy-peer-deps --no-audit
     '
-    cp "$work/package-lock.json" common/agents/pi/extensions/package-lock.json
+    cp "$work/package-lock.json" modules/home/agents/pi/extensions/package-lock.json

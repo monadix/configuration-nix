@@ -1,4 +1,4 @@
-name: Evaluate hosts
+name: Evaluate configurations
 
 on:
   push:
@@ -13,8 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@v19
-      - name: Evaluate new host, Disko, and existing laptop
+      - name: Evaluate NixOS hosts
         run: |
           nix eval --raw .#nixosConfigurations.ugly-rod.config.system.build.toplevel.drvPath
           nix eval --raw .#nixosConfigurations.ugly-rod.config.system.build.diskoScript.drvPath
           nix eval --raw .#nixosConfigurations.naumbuk.config.system.build.toplevel.drvPath
+          nix eval --raw .#nixosConfigurations.conputer.config.system.build.toplevel.drvPath
+          nix eval --raw .#nixosConfigurations.MDR024.config.system.build.toplevel.drvPath
+          nix eval --raw .#nixosConfigurations.MDR024.config.system.build.diskoScript.drvPath
+      - name: Evaluate Home Manager hosts
+        run: |
+          for host in conputer naumbuk ugly-rod MDR024; do
+            nix eval --raw ".#homeConfigurations.$host.activationPackage.drvPath"
+          done

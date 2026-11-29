@@ -1,7 +1,7 @@
 # Working preferences
 
 Global Codex and Pi instructions are managed by Home Manager from one shared
-file. Edit `home-manager/common/agents/AGENTS.md` in the configuration repository,
+file. Edit `modules/home/agents/AGENTS.md` in the configuration repository,
 never `~/.codex/AGENTS.md` or `~/.pi/agent/AGENTS.md` directly.
 
 Before editing code or documentation, always check the repository's context and

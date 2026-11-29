@@ -1,1 +1,5 @@
 result
+__pycache__/
+*.pyc
+/.pi/permissions-audit.jsonl
+modules/home/agents/pi/extensions/package.json

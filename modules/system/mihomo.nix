@@ -4,13 +4,13 @@ let
   prepareUnit = "mihomo-subscription-prepare.service";
   locationUnit = "mihomo-proxy-location-check.service";
   python = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
-  verifier = ../files/mihomo/exit_verifier.py;
-  updateScript = ../files/mihomo/update.nu;
-  renderScript = ../files/mihomo/render.nu;
-  cachedRenderScript = ../files/mihomo/cached-render.nu;
-  scheduleScript = ../files/mihomo/schedule-scan.nu;
-  locationScript = ../files/mihomo/location-check.nu;
-  resetScript = ../files/mihomo/reset-cache.nu;
+  verifier = ./files/mihomo/exit_verifier.py;
+  updateScript = ./files/mihomo/update.nu;
+  renderScript = ./files/mihomo/render.nu;
+  cachedRenderScript = ./files/mihomo/cached-render.nu;
+  scheduleScript = ./files/mihomo/schedule-scan.nu;
+  locationScript = ./files/mihomo/location-check.nu;
+  resetScript = ./files/mihomo/reset-cache.nu;
   nu = "${pkgs.nushell}/bin/nu";
   flock = "${pkgs.util-linux}/bin/flock";
   systemctl = "${pkgs.systemd}/bin/systemctl";
@@ -20,7 +20,7 @@ let
       interface-name = "mdr-vpn";
     };
   settings = pkgs.writeText "mihomo-settings.yaml" (
-    builtins.readFile ../files/mihomo/config.yaml
+    builtins.readFile ./files/mihomo/config.yaml
     + "\nproxies: ${builtins.toJSON [ workProxy ]}\n"
   );
 in

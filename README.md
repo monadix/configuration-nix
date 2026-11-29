@@ -1,11 +1,26 @@
 # configuration-nix
 
-NixOS system configurations for the machines represented here.
+NixOS system configurations and the matching Home Manager user environments.
 
-`common/` contains configuration applied to every host. `hosts/` contains each
-machine's hardware and system-specific settings. The host registry in
-`flake.nix` is the source of the logical host names.
+`modules/system/` contains system configuration applied to every host;
+`modules/home/` contains user-environment configuration applied to every host.
+`hosts/<name>/` holds the machine-specific differences, split into an optional
+`system/` and an optional `home/` directory. The directory name is the join key:
+a host with both halves is exported as both `nixosConfigurations.<name>` and
+`homeConfigurations.<name>`, and the NixOS host embeds the Home Manager module
+of the same name.
 
-Each NixOS host imports the Home Manager module with the same name from
-[`home-manager-config`](https://github.com/monadix/home-manager-config). This
-keeps the system and user-environment halves of a machine joined by one name.
+The same flake evaluates the Home Manager half standalone:
+
+```
+nix run home-manager -- switch --flake .#<name>
+```
+
+Standalone use needs Nix with flakes enabled, an `x86_64-linux` Linux
+environment, and the `monadix` account at `/home/monadix`. It also needs access
+to the SOPS age key at `~/.config/sops/age/key.txt`, a systemd user session,
+FUSE support for the Zed wrapper, and an X11 graphical environment for the
+desktop configuration.
+
+SOPS secrets live in `secrets/system.yaml` and `secrets/home.yaml`; `.sops.yaml`
+holds the shared recipient list.

@@ -1,12 +1,19 @@
 {
-  description = "Chell's system flake";
-  
+  description = "Chell's NixOS and Home Manager configuration";
+
   inputs = {
     assets.url = "github:monadix/assets";
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     nixpkgs-stable.url = "github:NixOS/nixpkgs/26.05";
+
+    webkit-dev.url = "github:monadix/webkitgtk-4.1-libwebrtc-nix";
+
+    telescope-orgmode = {
+      url = "github:nvim-orgmode/telescope-orgmode.nvim";
+      flake = false;
+    };
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -16,14 +23,6 @@
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    home-config = {
-      url = "github:monadix/home-manager-config";
-      inputs.assets.follows = "assets";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-      inputs.sops-nix.follows = "sops-nix";
     };
 
     c3c = {
@@ -36,49 +35,94 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    import-tree.url = "github:denful/import-tree";
+    import-tree.url = "github:vic/import-tree";
   };
-  
-  outputs = inputs @ { 
-    self,
+
+  outputs = inputs @ {
     nixpkgs,
     nixpkgs-stable,
     sops-nix,
-    ... 
-  }: 
+    home-manager,
+    import-tree,
+    ...
+  }:
   let
-    system = "x86_64-linux";
-    pkgsStable = nixpkgs-stable.legacyPackages."${system}";
+    inherit (nixpkgs) lib;
 
-    specialArgs = {
-      inherit system pkgsStable inputs;
+    system = "x86_64-linux";
+
+    pkgs = import nixpkgs {
+      inherit system;
+
+      config.allowUnfree = true;
     };
 
-    mkHost = name: hostModule: nixpkgs.lib.nixosSystem {
-      inherit system specialArgs;
+    pkgsStable = nixpkgs-stable.legacyPackages.${system};
+
+    args = {
+      inherit system pkgsStable;
+      inherit (inputs) assets webkit-dev telescope-orgmode;
+    };
+
+    hostNames = builtins.attrNames (lib.filterAttrs
+      (name: type: type == "directory" && !(lib.hasPrefix "_" name))
+      (builtins.readDir ./hosts));
+
+    has = part: name: builtins.pathExists (./hosts/${name}/${part});
+
+    homeModule = name: {
+      imports = [
+        (import-tree ./modules/home)
+        sops-nix.homeManagerModules.sops
+      ] ++ lib.optionals (has "home" name) [ (import-tree ./hosts/${name}/home) ];
+
+      _module.args = args;
+    };
+
+    systemModule = name: {
+      imports = [ (import-tree ./modules/system) ]
+        ++ lib.optionals (has "system" name) [ (import-tree ./hosts/${name}/system) ];
+    };
+
+    mkHome = name: home-manager.lib.homeManagerConfiguration {
+      inherit pkgs;
+
+      modules = [ (homeModule name) ];
+    };
+
+    mkSystem = name: nixpkgs.lib.nixosSystem {
+      inherit system;
+
+      specialArgs = args // { inherit inputs; };
+
       modules = [
-        (inputs.import-tree ./common)
+        (systemModule name)
         sops-nix.nixosModules.sops
-        inputs.home-manager.nixosModules.home-manager
-        hostModule
+        home-manager.nixosModules.home-manager
         {
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
-            users.monadix = inputs.home-config.homeModules.${name};
+            users.monadix = homeModule name;
           };
         }
       ];
     };
-
-    hosts = {
-      conputer = ./hosts/conputer.nix;
-      naumbuk = ./hosts/naumbuk.nix;
-      ugly-rod = ./hosts/ugly-rod;
-      MDR024 = ./hosts/madrigoal;
-    };
   in
   {
-    nixosConfigurations = builtins.mapAttrs mkHost hosts;
+    nixosConfigurations = builtins.listToAttrs (map
+      (name: { inherit name; value = mkSystem name; })
+      (builtins.filter (has "system") hostNames));
+
+    homeConfigurations = builtins.listToAttrs (map
+      (name: { inherit name; value = mkHome name; })
+      (builtins.filter (has "home") hostNames));
+
+    devShells.${system}.pi-extensions = pkgs.mkShell {
+      packages = [ pkgs.nodejs ];
+    };
+
+    packages.${system}.pi-extensions-manifest =
+      (import ./modules/home/agents/pi/extensions/_bundle.nix { inherit pkgs; }).npmRoot;
   };
 }
