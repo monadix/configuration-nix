@@ -76,6 +76,7 @@ in
     };
 
     home.file = (import ./_subagents.nix) // {
+      ".pi/agent/extensions/opencode-live.ts".source = ./extensions/opencode-live.ts;
       ".pi/agent/mcp.json".text = builtins.toJSON {
         mcpServers.context7 = {
           url = "https://mcp.context7.com/mcp";

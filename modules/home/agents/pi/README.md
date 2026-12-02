@@ -74,7 +74,9 @@ proxy. The bundled Exa CLI/MCP must select the same config directory as Pi
 ## Extensions and updates
 
 Extension definitions live in `extensions/_pins.nix`; `package.json` is generated
-from it at build time and is not committed. `package-lock.json` holds the
+from it at build time and is not committed. Locally authored extensions live
+beside it as `<name>.ts` and are installed into `~/.pi/agent/extensions/` by
+Home Manager, so Pi discovers them directly. `package-lock.json` holds the
 resolved tree and is committed. After changing a pin or adding an extension, run
 `just lock-pi-extensions` to sync the lock; `just update-pi-extensions` refreshes
 floating versions. `just update` also refreshes `flake.lock`. Both use the
