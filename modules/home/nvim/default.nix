@@ -1,7 +1,7 @@
 {
   config,
   pkgs,
-  telescope-orgmode,
+  inputs,
   ...
 }:
 
@@ -17,7 +17,7 @@ let
   telescopeOrgmode = pkgs.vimUtils.buildVimPlugin {
     pname = "telescope-orgmode.nvim";
     version = "unstable";
-    src = telescope-orgmode;
+    src = inputs.telescope-orgmode;
     doCheck = false;
   };
 in

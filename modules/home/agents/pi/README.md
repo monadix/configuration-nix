@@ -79,9 +79,10 @@ beside it as `<name>.ts` and are installed into `~/.pi/agent/extensions/` by
 Home Manager, so Pi discovers them directly. `package-lock.json` holds the
 resolved tree and is committed. After changing a pin or adding an extension, run
 `just lock-pi-extensions` to sync the lock; `just update-pi-extensions` refreshes
-floating versions. `just update` also refreshes `flake.lock`. Both use the
-pinned npm from the `pi-extensions` dev shell. `pi update` does not update this
-Nix-managed bundle.
+floating versions. `just update` also refreshes `flake.lock`; GitHub-archive
+dependencies such as `pi-universal-usage` are flake inputs, so it bumps those
+and the lockfile together. Both recipes use the pinned npm from the
+`pi-extensions` dev shell. `pi update` does not update this Nix-managed bundle.
 
 ## Validation
 

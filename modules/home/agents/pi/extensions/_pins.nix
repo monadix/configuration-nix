@@ -5,16 +5,15 @@
   name = "home-manager-pi-extensions";
   version = "1.0.0";
 
-  # Registry version ranges, or fixed GitHub archives. Bumping a GitHub pin
-  # requires a new `rev`, its `hash`, and a lockfile update.
+  # Registry version ranges, or GitHub archives taken from the flake input of
+  # the same name. `just update` bumps those revisions and the lockfile
+  # together; after a bare `nix flake update`, run `just lock-pi-extensions`.
   deps = {
     pi-cliproxyapi-provider = "latest";
     pi-subagents = "latest";
     pi-universal-usage = {
       owner = "monadix";
       repo = "pi-universal-usage";
-      rev = "61df39c57fe429afdbf2fe21565d93ad230309ee";
-      hash = "sha256-yvmP7quqELBW7DiUteHVrPdwSZrJxNIm7f6zZWNYxsM=";
     };
     pi-vim = "latest";
     pi-web-access = "latest";

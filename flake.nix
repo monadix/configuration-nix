@@ -15,6 +15,11 @@
       flake = false;
     };
 
+    pi-universal-usage = {
+      url = "github:monadix/pi-universal-usage";
+      flake = false;
+    };
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,9 +64,10 @@
 
     pkgsStable = nixpkgs-stable.legacyPackages.${system};
 
+    # Every module receives the flake inputs. Packages still come from `pkgs`
+    # and `pkgsStable`; `inputs` is for sources, module sets, and archives.
     args = {
-      inherit system pkgsStable;
-      inherit (inputs) assets webkit-dev telescope-orgmode;
+      inherit system pkgsStable inputs;
     };
 
     hostNames = builtins.attrNames (lib.filterAttrs
@@ -93,7 +99,7 @@
     mkSystem = name: nixpkgs.lib.nixosSystem {
       inherit system;
 
-      specialArgs = args // { inherit inputs; };
+      specialArgs = args;
 
       modules = [
         (systemModule name)
@@ -123,6 +129,9 @@
     };
 
     packages.${system}.pi-extensions-manifest =
-      (import ./modules/home/agents/pi/extensions/_bundle.nix { inherit pkgs; }).npmRoot;
+      (import ./modules/home/agents/pi/extensions/_bundle.nix {
+        inherit pkgs inputs;
+        checkLockfile = false;
+      }).npmRoot;
   };
 }

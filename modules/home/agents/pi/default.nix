@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   cfg = config.programs.pi-coding-agent;
   json = pkgs.formats.json { };
@@ -20,7 +20,7 @@ let
         $out/lib/node_modules/pi-monorepo/node_modules/@earendil-works/
     '';
   });
-  extensions = import ./extensions/_bundle.nix { inherit pkgs; pi = piPackage; };
+  extensions = import ./extensions/_bundle.nix { inherit pkgs inputs; pi = piPackage; };
   extensionNames = builtins.attrNames (import ./extensions/_pins.nix).deps;
   settings = json.generate "pi-settings-defaults.json" {
     theme = "dark";

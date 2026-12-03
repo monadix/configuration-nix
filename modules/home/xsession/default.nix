@@ -1,9 +1,9 @@
-{ 
-  assets,
+{
+  inputs,
 
   pkgs,
   lib,
-  ... 
+  ...
 }:
 let
   idleSuspend = pkgs.writeShellScript "idle-suspend" ''
@@ -138,16 +138,16 @@ in
 
     ".wallpapers" = {
       source = lib.fileset.toSource {
-        root = assets.images;
-        fileset = assets.images + "/nixos-nord-dark.png";
+        root = inputs.assets.images;
+        fileset = inputs.assets.images + "/nixos-nord-dark.png";
       };
       recursive = true;
     };
 
     ".screensaver-imgs" = {
       source = lib.fileset.toSource {
-        root = assets.images;
-        fileset = lib.fileset.unions (builtins.map (path: assets.images + ("/" + path)) [
+        root = inputs.assets.images;
+        fileset = lib.fileset.unions (builtins.map (path: inputs.assets.images + ("/" + path)) [
           "ant-funny-sad.jpg"
           "finally-good-tech.jpg"
           "funny-sad-ant.jpeg"

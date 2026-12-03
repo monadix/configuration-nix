@@ -1,7 +1,7 @@
-{ pkgs, webkit-dev, ... }:
+{ pkgs, inputs, ... }:
 let
   luakit = (pkgs.luakit.override {
-    webkitgtk_4_1 = webkit-dev.packages.${pkgs.stdenv.hostPlatform.system}.validation;
+    webkitgtk_4_1 = inputs.webkit-dev.packages.${pkgs.stdenv.hostPlatform.system}.validation;
   }).overrideAttrs (oldAttrs: {
     src = pkgs.fetchFromGitHub {
       owner = "monadix";
