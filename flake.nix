@@ -20,6 +20,21 @@
       flake = false;
     };
 
+    logseq-flow-nord = {
+      url = "github:henices/logseq-flow-nord";
+      flake = false;
+    };
+
+    logseq-markdown-url-copy-plugin = {
+      url = "github:sosuisen/logseq-markdown-url-copy-plugin";
+      flake = false;
+    };
+
+    logseq-vim-shortcuts = {
+      url = "github:vipzhicheng/logseq-plugin-vim-shortcuts";
+      flake = false;
+    };
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -128,10 +143,20 @@
       packages = [ pkgs.nodejs ];
     };
 
-    packages.${system}.pi-extensions-manifest =
-      (import ./modules/home/agents/pi/extensions/_bundle.nix {
-        inherit pkgs inputs;
-        checkLockfile = false;
-      }).npmRoot;
+    packages.${system} = {
+      pi-extensions-manifest =
+        (import ./modules/home/agents/pi/extensions/_bundle.nix {
+          inherit pkgs inputs;
+          checkLockfile = false;
+        }).npmRoot;
+
+      # Builds with an empty hash so `just update-logseq-vim-deps` can pick up the
+      # dependency hash the pnpm fetcher expects for the locked lockfile.
+      logseq-vim-pnpm-deps =
+        (import ./modules/home/logseq/_vim-shortcuts.nix {
+          inherit pkgs inputs;
+          hash = "";
+        }).pnpmDeps;
+    };
   };
 }

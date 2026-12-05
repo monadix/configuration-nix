@@ -44,6 +44,7 @@
     ripgrep
     scrot
     sops
+    super-productivity
     telegram-desktop
     tor-browser
     vlc

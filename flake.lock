@@ -109,6 +109,54 @@
         "type": "github"
       }
     },
+    "logseq-flow-nord": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1744164450,
+        "narHash": "sha256-9oVHkvGT2Shwhd20BJ+TNOQtLjYmCNQ+50Q77L0whvU=",
+        "owner": "henices",
+        "repo": "logseq-flow-nord",
+        "rev": "a69f77521c3c16e93bc34940ce7d23724523ac29",
+        "type": "github"
+      },
+      "original": {
+        "owner": "henices",
+        "repo": "logseq-flow-nord",
+        "type": "github"
+      }
+    },
+    "logseq-markdown-url-copy-plugin": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1768192154,
+        "narHash": "sha256-Rr8AWANUXHB6sCIj4VOtMfCW8qQ74ulhiWNB9yfPK5o=",
+        "owner": "sosuisen",
+        "repo": "logseq-markdown-url-copy-plugin",
+        "rev": "efde380708c8daf3062c0c09673847f13a267766",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sosuisen",
+        "repo": "logseq-markdown-url-copy-plugin",
+        "type": "github"
+      }
+    },
+    "logseq-vim-shortcuts": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1766807365,
+        "narHash": "sha256-DPrkOO92LHR1PTjwkn3hAM0KrBI6SX9sOX+xfIq4Fkk=",
+        "owner": "vipzhicheng",
+        "repo": "logseq-plugin-vim-shortcuts",
+        "rev": "d79d2663f7751a4cdcd0ef67ccad35241540b6a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vipzhicheng",
+        "repo": "logseq-plugin-vim-shortcuts",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796087880,
@@ -180,6 +228,9 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "logseq-flow-nord": "logseq-flow-nord",
+        "logseq-markdown-url-copy-plugin": "logseq-markdown-url-copy-plugin",
+        "logseq-vim-shortcuts": "logseq-vim-shortcuts",
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable",
         "pi-universal-usage": "pi-universal-usage",
