@@ -103,6 +103,25 @@ proxy-groups:
   lazy: true
   tolerance: 50
   empty-fallback: REJECT
+rule-providers:
+  # Exception set for the RU TLD rule below: the entries it lists are blocked
+  # or self-block Russian subnets, so they need a non-RU exit and reach the
+  # FOREIGN-AUTO default through the subscription rules instead. It is not a
+  # routing target of its own.
+  russia-inside:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/itdoginfo/allow-domains/releases/latest/download/russia_inside_domain.mrs
+    interval: 86400
+  # Russian services reachable only from Russian subnets, including the few
+  # that do not use a Russian TLD.
+  russia-outside:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/itdoginfo/allow-domains/releases/latest/download/russia_outside_domain.mrs
+    interval: 86400
 rules:
 # Keep IKE and UDP-encapsulated ESP on one path during each VPN session.
 - AND,((NETWORK,udp),(OR,((DST-PORT,500),(DST-PORT,4500)))),VPN-UPLINK
@@ -117,22 +136,13 @@ rules:
 - IP-CIDR6,fc00::/7,DIRECT,no-resolve
 - IP-CIDR6,fe80::/10,DIRECT,no-resolve
 - IP-CIDR6,::1/128,DIRECT,no-resolve
-- DOMAIN-SUFFIX,scan-edu.ru,RU-AUTO
-- DOMAIN-SUFFIX,umirhack-rnd.ru,RU-AUTO
-- DOMAIN-SUFFIX,hack-rnd.ru,RU-AUTO
+# The subscription's DIRECT whitelist keeps precedence over the RU TLD rule;
+# its provider definition comes from the subscription.
+- RULE-SET,Quattro-whitelist,DIRECT
+# Russian TLD space goes through a RU exit, except resources that block or are
+# blocked for Russian addresses: those keep the FOREIGN-AUTO default.
+- AND,((OR,((DOMAIN-SUFFIX,ru),(DOMAIN-SUFFIX,su),(DOMAIN-SUFFIX,xn--p1ai))),(NOT,((RULE-SET,russia-inside)))),RU-AUTO
+- RULE-SET,russia-outside,RU-AUTO
 - DOMAIN-SUFFIX,pachca.com,RU-AUTO
-- DOMAIN-SUFFIX,fasie.ru,RU-AUTO
-- DOMAIN-SUFFIX,rbc.ru,RU-AUTO
-- DOMAIN-SUFFIX,audit-it.ru,RU-AUTO
-- DOMAIN-SUFFIX,univertechpred.ru,RU-AUTO
-- DOMAIN-SUFFIX,liveinternet.ru,RU-AUTO
-- DOMAIN-SUFFIX,selcloud.ru,RU-AUTO
-- DOMAIN-SUFFIX,vk.ru,RU-AUTO
-- DOMAIN-SUFFIX,bitrix24.ru,RU-AUTO
 - DOMAIN-SUFFIX,bitrix24.com,RU-AUTO
-- DOMAIN-SUFFIX,kontur.ru,RU-AUTO
 - DOMAIN-SUFFIX,kontur.host,RU-AUTO
-- DOMAIN-SUFFIX,ktalk.ru,RU-AUTO
-- DOMAIN-SUFFIX,donstu.ru,RU-AUTO
-- DOMAIN-SUFFIX,xn--h1aax.xn--p1ai,RU-AUTO
-- DOMAIN-SUFFIX,archi.ru,RU-AUTO

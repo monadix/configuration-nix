@@ -102,6 +102,24 @@ def main [
                 {name: 'Quattro VPN', type: select, proxies: [FOREIGN-AUTO]}
             } else { $group }
         }
+    # Local rules may address providers that only the subscription declares,
+    # such as its DIRECT whitelist. Merge the definitions, with the subscription
+    # winning, and drop references that neither side defines: a vanished
+    # whitelist must degrade to the remaining rules rather than fail validation
+    # and freeze the applied configuration.
+    let providers = (
+        ($local.rule-providers? | default {})
+        | merge ($subscription_doc.rule-providers? | default {})
+    )
+    let provider_names = ($providers | columns)
+    let local_rules = (($local.rules? | default []) | where {|rule|
+        let names = ($rule | parse --regex 'RULE-SET,\s*(?P<name>[^,()]+)' | get name | each {|name| $name | str trim })
+        let resolvable = ($names | all {|name| $provider_names | any {|defined| $defined == $name }})
+        if not $resolvable {
+            print --stderr $'Dropped local rule addressing an undefined rule provider: ($rule)'
+        }
+        $resolvable
+    })
     let base = if $source_kind == 'config' {
         # Reset fallback: the applied config already contains local settings.
         # Only its automatic groups are regenerated from the cache.
@@ -113,8 +131,9 @@ def main [
         | upsert profile (($subscription_doc.profile? | default {}) | merge $local.profile)
         | upsert proxies (($subscription_doc.proxies? | default []) ++ $local.proxies)
         | upsert dns $dns
+        | upsert rule-providers $providers
         | upsert proxy-groups ($subscription_groups ++ $local.proxy-groups)
-        | upsert rules ($local.rules ++ $rules)
+        | upsert rules ($local_rules ++ $rules)
     }
 
     try {

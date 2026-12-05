@@ -5,6 +5,17 @@
 `config.yaml` from that stored snapshot. Rendering uses only the cached exit
 classification, so subscription startup never waits for network probes.
 
+The local RU TLD rule uses `russia-inside` as an exception set, so resources
+that block or are blocked for Russian addresses keep the FOREIGN-AUTO default;
+`russia-outside` adds RU services that do not use a Russian TLD. The
+subscription's DIRECT whitelist keeps precedence over the TLD rule; its provider
+definition comes from the subscription, and a local rule whose provider neither
+side defines is dropped with a warning instead of failing validation. Mihomo
+downloads both rule providers itself and caches them in its own data directory
+(`/var/lib/private/mihomo`), not the subscription state directory, so a failed
+download drops only that rule set: the affected connections then follow the
+remaining rules and the subscription's final `MATCH`.
+
 `mihomo.service` depends on `mihomo-subscription-prepare.service`, not on the
 recurring updater. The prepare unit fetches only when `config.yaml` is absent,
 so a cold boot still gets an initial configuration while a cached boot starts
