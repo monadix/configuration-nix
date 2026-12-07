@@ -18,6 +18,7 @@
     age
     alsa-utils
     ayugram-desktop
+    chroncal
     dig
     vesktop
     dmenu
@@ -44,7 +45,6 @@
     ripgrep
     scrot
     sops
-    super-productivity
     telegram-desktop
     tor-browser
     vlc
