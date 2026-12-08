@@ -29,6 +29,7 @@ in
   xdg.configFile."luakit/userconf.lua".text = ''
     require("settings").application.prefer_dark_mode = true
     require("settings").webview.enable_media_stream = true
+    require("settings").webview.enable_webgl = true
     local theme = require("lousy.theme").get()
     local error_page = require("error_page")
     error_page.style = error_page.style .. string.format([[
