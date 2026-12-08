@@ -34,8 +34,6 @@ in
 
   xdg.mimeApps.defaultApplications."x-scheme-handler/logseq" = "Logseq.desktop";
 
-  home.file = lib.mapAttrs' (id: source: lib.nameValuePair ".logseq/plugins/${id}" { inherit source; }) plugins;
-
   home.activation.logseqDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     seed_if_default() {
       source=$1
@@ -52,5 +50,37 @@ in
     ${lib.concatStrings (lib.mapAttrsToList (path: source: ''
       seed_if_default ${source} "$HOME/${path}"
     '') seeds)}
+  '';
+
+  # Logseq only picks up entries of `~/.logseq/plugins` whose Dirent reports
+  # `isDirectory()`, which is false for symlinks, so the pinned trees have to
+  # be copied in place instead of linked. `.nix-store-path` records the source
+  # the copy came from, and the copy is refreshed when that source changes.
+  home.activation.logseqPlugins = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    sync_plugin() {
+      source=$1
+      target=$2
+      marker="$target/.nix-store-path"
+
+      if [ -d "$target" ] && [ ! -L "$target" ] && [ "$(cat "$marker" 2>/dev/null)" = "$source" ]; then
+        return 0
+      fi
+
+      if [ -L "$target" ]; then
+        $DRY_RUN_CMD rm -f "$target"
+      elif [ -d "$target" ]; then
+        $DRY_RUN_CMD chmod -R u+w "$target"
+        $DRY_RUN_CMD rm -rf "$target"
+      fi
+
+      $DRY_RUN_CMD mkdir -p "$target"
+      $DRY_RUN_CMD cp -r ''${source}/. "$target"/
+      $DRY_RUN_CMD chmod -R u+w "$target"
+      $DRY_RUN_CMD printf '%s\n' "$source" > "$marker"
+    }
+
+    ${lib.concatStrings (lib.mapAttrsToList (id: source: ''
+      sync_plugin ${source} "$HOME/.logseq/plugins/${id}"
+    '') plugins)}
   '';
 }
