@@ -62,9 +62,17 @@ is never promoted.
 - An empty verified set renders `proxies: [REJECT]`. There is no
   `include-all-proxies` fallback and no hard-coded LTE exception.
 
-`VPN-UPLINK` uses UDP-capable Russian proxies only; VPN reconnection tries
-non-LTE nodes before LTE nodes and never falls back to direct transport. Its
-`REJECT` member provides a fail-closed default when no proxy is selected.
+`VPN-UPLINK` selects only Russian proxies that declare UDP support and never
+falls back to direct transport; its `REJECT` member provides a fail-closed
+default when no proxy is selected. Candidates are ranked by measured delay, with
+available nodes first, non-LTE before LTE, and failed probes as fallbacks. Each
+established tunnel must also answer the work gateway within 150 ms on average,
+otherwise the candidate is dropped and the next one tried. The minute-interval
+connector re-evaluates a running tunnel too: after two bad readings it
+reconnects through an exit at least 60 ms faster, at most once per 15 minutes,
+and restores the previous exit when no replacement establishes. Only exits the
+connector chose are re-evaluated, so a manual selection in the controller stays
+in place.
 
 `Quattro VPN`, manual proxy selections, rules, and the backup
 `previous.yaml` behaviour are unchanged. A render writes a private

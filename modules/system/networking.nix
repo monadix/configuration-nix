@@ -65,8 +65,8 @@
             password-flags = "0";
             mtu = "1280";
             mru = "1280";
-            lcp-echo-interval = "10";
-            lcp-echo-failure = "3";
+            lcp-echo-interval = "30";
+            lcp-echo-failure = "5";
           };
 
           vpn-secrets.password = "$MDR_L2TP_PASS";
@@ -165,7 +165,7 @@
     after = [ "NetworkManager-ensure-profiles.service" "network-online.target" "mihomo.service" ];
     requires = [ "NetworkManager-ensure-profiles.service" "mihomo.service" ];
     wants = [ "network-online.target" ];
-    path = [ config.networking.networkmanager.package ];
+    path = [ config.networking.networkmanager.package pkgs.iproute2 pkgs.iputils ];
     environment.LC_ALL = "C";
     serviceConfig = {
       Type = "oneshot";
