@@ -87,6 +87,7 @@
       package = pkgsStable.nordic;
       name = "Nordic";
     };
+    gtk3.extraConfig.gtk-error-bell = false;
     gtk4.theme = config.gtk.theme;
 
     iconTheme = {
