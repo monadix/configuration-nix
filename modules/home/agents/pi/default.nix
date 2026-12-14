@@ -24,9 +24,9 @@ let
   extensionNames = builtins.attrNames (import ./extensions/_pins.nix).deps;
   settings = json.generate "pi-settings-defaults.json" {
     theme = "dark";
-    defaultProvider = "cpa";
-    defaultModel = "gpt-6.1-sol";
-    defaultThinkingLevel = "medium";
+    defaultProvider = "opencode-go";
+    defaultModel = "deepseek-v4.1-flash";
+    defaultThinkingLevel = "high";
     defaultTools = [ "+codemode" ];
     retry = {
       enabled = true;
