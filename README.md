@@ -18,7 +18,7 @@ nix run home-manager -- switch --flake .#<name>
 
 Standalone use needs Nix with flakes enabled, an `x86_64-linux` Linux
 environment, and the `monadix` account at `/home/monadix`. It also needs access
-to the SOPS age key at `~/.config/sops/age/key.txt`, a systemd user session,
+to the SOPS age key at `~/.config/sops/age/keys.txt`, a systemd user session,
 FUSE support for the Zed wrapper, and an X11 graphical environment for the
 desktop configuration.
 

@@ -7,7 +7,7 @@
     defaultSopsFile = ../../secrets/home.yaml;
 
     age = {
-      keyFile = "${config.home.homeDirectory}/.config/sops/age/key.txt";
+      keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     };
   };
 }
