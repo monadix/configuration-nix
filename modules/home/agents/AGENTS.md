@@ -63,6 +63,10 @@ approval before editing files.
 
 Never overcomplicate a task. Use the simplest suitable tool and approach.
 
+Use “blocked” only when you can name the missing prerequisite and explain why
+it cannot be resolved with your current access or authority. Unfinished work is
+not a blocker.
+
 If the requested task appears infeasible or blocked, report the obstacle and
 seek approval before expanding, narrowing, or substituting the agreed scope,
 changing requirements, or pursuing an alternative outcome. Subagents must
