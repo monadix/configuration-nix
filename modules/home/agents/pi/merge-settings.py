@@ -84,6 +84,16 @@ def merge_models(current, credentials=None):
         overrides[model] = {**overrides.get(model, {}), "contextWindow": 872000}
     codex["modelOverrides"] = overrides
     providers["openai-codex"] = codex
+    # Pi offers xhigh/max only when thinkingLevelMap maps them to provider values.
+    opencode_go = dict(providers.get("opencode-go", {}))
+    overrides = dict(opencode_go.get("modelOverrides", {}))
+    muse_ember = "muse-ember-1.1-free"
+    overrides[muse_ember] = {
+        **overrides.get(muse_ember, {}),
+        "thinkingLevelMap": {"xhigh": "xhigh", "max": "max"},
+    }
+    opencode_go["modelOverrides"] = overrides
+    providers["opencode-go"] = opencode_go
     if credentials is not None:
         for provider, key in (
             ("deepseek", "deepseekApiKey"),
