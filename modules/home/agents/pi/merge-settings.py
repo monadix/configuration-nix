@@ -32,8 +32,9 @@ def merge_models(current, credentials=None):
     providers = dict(current.get("providers", {}))
     cpa = dict(providers.get("cpa", {}))
     overrides = dict(cpa.get("modelOverrides", {}))
-    # Requested 6.1/6.2 budgets; older models keep their standard contexts.
+    # Requested 6.1-6.3 budgets; older models keep their standard contexts.
     for model, context in {
+        "gpt-6.3-astra": 872000,
         "gpt-6.2-sol": 872000,
         "gpt-6.2-astra": 872000,
         "gpt-6.1-sol": 872000,
@@ -61,6 +62,7 @@ def merge_models(current, credentials=None):
         for entry in (
             {"id": "gpt-6.1-terra", "name": "GPT-6.1 Terra"},
             {"id": "gpt-6.2-astra", "name": "GPT-6.2 Astra"},
+            {"id": "gpt-6.3-astra", "name": "GPT-6.3 Astra"},
         ):
             model = {
                 **entry,
@@ -80,7 +82,7 @@ def merge_models(current, credentials=None):
         providers[provider] = settings
     codex = dict(providers["openai-codex"])
     overrides = dict(codex.get("modelOverrides", {}))
-    for model in ("gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6.1-terra"):
+    for model in ("gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6.1-terra"):
         overrides[model] = {**overrides.get(model, {}), "contextWindow": 872000}
     codex["modelOverrides"] = overrides
     providers["openai-codex"] = codex
