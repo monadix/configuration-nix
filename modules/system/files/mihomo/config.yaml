@@ -136,6 +136,8 @@ rules:
 - IP-CIDR6,fc00::/7,DIRECT,no-resolve
 - IP-CIDR6,fe80::/10,DIRECT,no-resolve
 - IP-CIDR6,::1/128,DIRECT,no-resolve
+- DOMAIN-SUFFIX,timeweb.cloud,RU-AUTO
+- IP-CIDR,185.125.200.0/23,RU-AUTO,no-resolve
 # The subscription's DIRECT whitelist keeps precedence over the RU TLD rule;
 # its provider definition comes from the subscription.
 - RULE-SET,Quattro-whitelist,DIRECT
