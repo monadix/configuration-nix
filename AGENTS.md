@@ -9,6 +9,10 @@
   halves.
 - A host exported as a NixOS configuration embeds the Home Manager module of the
   same name, so both halves of a machine share one directory.
+- On NixOS hosts, switch with `run0 nixos-rebuild switch --flake .#<host>` so
+  the host's NixOS configuration updates its embedded Home Manager module too.
+  Reserve standalone `home-manager switch --flake .#<host>` for non-NixOS hosts
+  or explicit requests.
 - `hosts/ugly-rod/` and `hosts/MDR024/` include Disko configuration.
   `modules/system/secrets.nix` and `modules/home/sops.nix` integrate SOPS secrets
   from `secrets/system.yaml` and `secrets/home.yaml`.

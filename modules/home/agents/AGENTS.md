@@ -57,6 +57,11 @@ how…?" or "maybe add…") are requests for discussion, not permission to edit
 files. Explain or propose changes first. Edit only when the user clearly asks
 you to make the change.
 
+Treat requests phrased as questions (“can we…”, “could we…”, “is it possible
+to…”) as discussion only, even when they name a concrete change. Propose the
+change first and wait for an explicit directive (“add it”, “implement this”,
+“do it”) or clear approval before editing.
+
 Do not treat “continue” or similar follow-ups as authorization to implement a
 proposal. Present the proposal first, then wait for explicit implementation
 approval before editing files.
