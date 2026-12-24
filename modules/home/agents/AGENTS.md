@@ -84,6 +84,10 @@ memory in the Home Manager source. Save that rule only when the user asks you to
 When proposing a memory rule after a correction, describe a reusable behavior
 rather than the project’s terminology, features, or implementation details.
 
+Keep subagent role definitions scoped to their task. Put project-specific roles
+in the project's `.pi/agents/` directory. Do not write project-specific roles
+into `~/.pi/agent/agents/`, which is for durable user-global roles.
+
 When delegating to subagents, use the main agent’s current provider unless the
 user explicitly requests a different provider. If no suitable subagent is
 available on that provider, ask before switching providers.
