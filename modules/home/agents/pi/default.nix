@@ -49,33 +49,44 @@ let
   blackhole = json.generate "pi-blackhole-config.json" {
     compaction = "auto";
     compactionEngine = "blackhole";
-    model = {
-      provider = "cpa";
-      id = "gpt-6-luna";
-      thinking = "high";
-      cooldownHours = 6;
-      cooldownMinutesTransient = 5;
-    };
     observerModel = {
       provider = "opencode-go";
       id = "hy4-flash";
       thinking = "high";
-      cooldownHours = 12;
-      cooldownMinutesTransient = 5;
+      cooldownHours = 0;
+      cooldownMinutesTransient = 0;
     };
     reflectorModel = {
       provider = "opencode-go";
       id = "hy4-flash";
       thinking = "high";
-      cooldownHours = 12;
-      cooldownMinutesTransient = 5;
+      cooldownHours = 0;
+      cooldownMinutesTransient = 0;
     };
     dropperModel = {
       provider = "opencode-go";
       id = "hy4-flash";
-      thinking = "high";
-      cooldownHours = 12;
-      cooldownMinutesTransient = 5;
+      thinking = "off";
+      cooldownHours = 0;
+      cooldownMinutesTransient = 0;
+    };
+  };
+  workerModel = provider: id: thinking: { inherit provider id thinking; };
+  workerRole = thinking: {
+    cpa = [
+      (workerModel "cpa" "gpt-6-luna" "high")
+      (workerModel "opencode-go" "hy4-flash" thinking)
+    ];
+    "*" = [
+      (workerModel "opencode-go" "hy4-flash" thinking)
+      (workerModel "cpa" "gpt-6-luna" "high")
+    ];
+  };
+  workerRoles = json.generate "pi-blackhole-worker-roles.json" {
+    roles = {
+      observer = workerRole "high";
+      reflector = workerRole "high";
+      dropper = workerRole "off";
     };
   };
 in
@@ -124,6 +135,7 @@ in
       ".pi/agent/pi-cliproxyapi-provider/config.json".source =
         config.lib.file.mkOutOfStoreSymlink config.sops.templates."pi-cliproxyapi-provider.json".path;
       ".pi/agent/pi-blackhole/pi-blackhole-config.json".source = blackhole;
+      ".pi/agent/blackhole-worker-roles.json".source = workerRoles;
     };
 
     sops.templates."pi-cliproxyapi-provider.json".content = builtins.toJSON ({

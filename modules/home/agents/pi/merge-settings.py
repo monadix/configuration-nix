@@ -32,13 +32,14 @@ def merge_models(current, credentials=None):
     providers = dict(current.get("providers", {}))
     cpa = dict(providers.get("cpa", {}))
     overrides = dict(cpa.get("modelOverrides", {}))
-    # Requested 6.1-6.3 budgets; older models keep their standard contexts.
+    # Requested 6.1-6.3 and Luna budgets; older models keep their standard contexts.
     for model, context in {
         "gpt-6.3-astra": 872000,
         "gpt-6.2-sol": 872000,
         "gpt-6.2-astra": 872000,
         "gpt-6.1-sol": 872000,
         "gpt-6.1-terra": 872000,
+        "gpt-6-luna": 872000,
         "gpt-6-sol": 272000,
         "gpt-5.6-sol": 272000,
         "gpt-5.5": 272000,
