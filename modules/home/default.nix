@@ -64,10 +64,8 @@
 
   fonts.fontconfig.enable = true;
 
-  sops.secrets.github-ro-token = {};
-
   sops.templates."nix-access-tokens.conf".content = ''
-    access-tokens = github.com=${config.sops.placeholder.github-ro-token}
+    access-tokens = github.com=${config.sops.placeholder.gh-cli-token}
   '';
 
   xdg.configFile."nix/nix.conf".text = ''
