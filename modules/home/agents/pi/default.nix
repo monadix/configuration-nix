@@ -50,10 +50,11 @@ let
     compaction = "auto";
     compactionEngine = "blackhole";
     model = {
-      provider = "deepseek";
-      id = "deepseek-flash";
-      thinking = "off";
+      provider = "cpa";
+      id = "gpt-6-luna";
+      thinking = "high";
       cooldownHours = 6;
+      cooldownMinutesTransient = 5;
     };
     observerModel = {
       provider = "opencode-go";
@@ -62,14 +63,6 @@ let
       cooldownHours = 12;
       cooldownMinutesTransient = 5;
     };
-    observerFallbackModels = [
-      {
-        provider = "opencode-go";
-        id = "gpt-6-luna";
-        thinking = "low";
-        cooldownHours = 6;
-      }
-    ];
     reflectorModel = {
       provider = "opencode-go";
       id = "hy4-flash";
@@ -77,14 +70,6 @@ let
       cooldownHours = 12;
       cooldownMinutesTransient = 5;
     };
-    reflectorFallbackModels = [
-      {
-        provider = "opencode-go";
-        id = "mimo-v2.6-flash";
-        thinking = "low";
-        cooldownHours = 6;
-      }
-    ];
     dropperModel = {
       provider = "opencode-go";
       id = "hy4-flash";
@@ -92,14 +77,6 @@ let
       cooldownHours = 12;
       cooldownMinutesTransient = 5;
     };
-    dropperFallbackModels = [
-      {
-        provider = "opencode-go";
-        id = "qwen3.8-flash";
-        thinking = "off";
-        cooldownHours = 6;
-      }
-    ];
   };
 in
 {
@@ -131,6 +108,8 @@ in
     };
 
     home.file = (import ./_subagents.nix) // {
+      ".pi/agent/extensions/blackhole-worker-retry.ts".source =
+        ./extensions/blackhole-worker-retry.ts;
       ".pi/agent/extensions/opencode-live.ts".source = ./extensions/opencode-live.ts;
       ".pi/agent/extensions/list-models.ts".source = ./extensions/list-models.ts;
       ".pi/agent/mcp.json".text = builtins.toJSON {
