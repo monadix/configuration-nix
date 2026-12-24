@@ -46,6 +46,61 @@ let
     opencodeGoApiKey = secretCommand "${pkgs.coreutils}/bin/cat" "opencode-api-key";
     exaApiKey = secretCommand "${pkgs.coreutils}/bin/cat" "exa-api-key";
   };
+  blackhole = json.generate "pi-blackhole-config.json" {
+    compaction = "auto";
+    compactionEngine = "blackhole";
+    model = {
+      provider = "deepseek";
+      id = "deepseek-flash";
+      thinking = "off";
+      cooldownHours = 6;
+    };
+    observerModel = {
+      provider = "opencode-go";
+      id = "hy4-flash";
+      thinking = "high";
+      cooldownHours = 12;
+      cooldownMinutesTransient = 5;
+    };
+    observerFallbackModels = [
+      {
+        provider = "opencode-go";
+        id = "gpt-6-luna";
+        thinking = "low";
+        cooldownHours = 6;
+      }
+    ];
+    reflectorModel = {
+      provider = "opencode-go";
+      id = "hy4-flash";
+      thinking = "high";
+      cooldownHours = 12;
+      cooldownMinutesTransient = 5;
+    };
+    reflectorFallbackModels = [
+      {
+        provider = "opencode-go";
+        id = "mimo-v2.6-flash";
+        thinking = "low";
+        cooldownHours = 6;
+      }
+    ];
+    dropperModel = {
+      provider = "opencode-go";
+      id = "hy4-flash";
+      thinking = "high";
+      cooldownHours = 12;
+      cooldownMinutesTransient = 5;
+    };
+    dropperFallbackModels = [
+      {
+        provider = "opencode-go";
+        id = "qwen3.8-flash";
+        thinking = "off";
+        cooldownHours = 6;
+      }
+    ];
+  };
 in
 {
   options.programs.pi-coding-agent.cpaApiKeySecret = lib.mkOption {
@@ -88,6 +143,7 @@ in
       };
       ".pi/agent/pi-cliproxyapi-provider/config.json".source =
         config.lib.file.mkOutOfStoreSymlink config.sops.templates."pi-cliproxyapi-provider.json".path;
+      ".pi/agent/pi-blackhole/pi-blackhole-config.json".source = blackhole;
     };
 
     sops.templates."pi-cliproxyapi-provider.json".content = builtins.toJSON ({
