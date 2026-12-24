@@ -5,7 +5,9 @@
  * `opencode-go` provider whose chat catalog is that snapshot. Authentication, streaming and
  * header behavior are the bundled provider's; only the synchronous catalog getters are replaced.
  *
- * - HTTP 200 with usable chat rows: live chat IDs plus the explicit pin below.
+ * - HTTP 200 with usable chat rows: live chat IDs, names and metadata replace the bundled rows,
+ *   plus the explicit pin below. Bundled wire fields the endpoint does not advertise (compat,
+ *   thinking map, input limits) are kept when the API route is unchanged.
  * - Any discovery failure: the bundled chat catalog, unpruned. No snapshot is persisted, so a
  *   failed reload returns to the full built-in list and `/reload` retries the fetch.
  * - `PI_OFFLINE` skips discovery.
@@ -56,7 +58,7 @@ function baseCost(row: Obj): ModelCost {
 	// Scalar accounting needs one cache-write rate; use the advertised short retention.
 	const cacheWrite = write === undefined ? 0 : byTtl ? (byTtl["5m"] ?? byTtl["30m"]) : write;
 	if (!rate(inPrice) || !rate(outPrice) || !rate(read) || !rate(cacheWrite)) {
-		throw new CatalogError("invalid or unsupported new-model rates");
+		throw new CatalogError("invalid or unsupported model rates");
 	}
 	return { input: inPrice, output: outPrice, cacheRead: read, cacheWrite };
 }
@@ -73,8 +75,6 @@ function mapChat(row: Obj, id: string, known: ReadonlyMap<string, Chat>): Chat {
 		candidates.find((entry) => entry.key === row.recommended_api) ??
 		(candidates.length === 1 ? candidates[0] : undefined);
 	if (!route) throw new CatalogError("unsupported or ambiguous chat route");
-	// Known models keep their curated metadata; the live list owns membership, not Pi metadata.
-	if (previous?.api === route.api) return { ...previous, baseUrl: route.baseUrl };
 
 	const modalities = obj(row.modalities)?.input;
 	const limits = obj(row.limit);
@@ -89,22 +89,29 @@ function mapChat(row: Obj, id: string, known: ReadonlyMap<string, Chat>): Chat {
 		!positiveInt(maxTokens) ||
 		typeof reasoning !== "boolean"
 	) {
-		throw new CatalogError("incomplete new-model metadata");
+		throw new CatalogError("incomplete model metadata");
 	}
 	const image = modalities.some((value) => (value as string).startsWith("image/"));
 	const model: Chat = {
 		type: "chat",
 		provider: ID,
 		id,
-		name: typeof row.name === "string" && row.name.trim() ? row.name : id,
+		name: typeof row.name === "string" && row.name.trim() ? row.name : (previous?.name ?? id),
 		api: route.api,
 		baseUrl: route.baseUrl,
 		input: image ? ["text", "image"] : ["text"],
-		cost: baseCost(row),
+		cost: { ...(previous?.cost ?? {}), ...baseCost(row) },
 		contextWindow,
 		maxTokens,
 		reasoning,
 	};
+	// Live fields override bundled values. Keep curated bundled fields the endpoint does not
+	// advertise when the API route is unchanged.
+	if (previous?.api === route.api) {
+		const merged: Chat = { ...previous, ...model };
+		if (!image) delete merged.inputLimits;
+		return merged;
+	}
 	// Reuse the existing Go image envelope instead of arbitrary fields from the response.
 	if (image) model.inputLimits = known.get("claude-haiku-5-5")?.inputLimits;
 	if (route.api === "openai-completions") {
