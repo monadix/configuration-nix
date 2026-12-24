@@ -9,6 +9,7 @@
   # the same name. `just update` bumps those revisions and the lockfile
   # together; after a bare `nix flake update`, run `just lock-pi-extensions`.
   deps = {
+    "@narumitw/pi-goal" = "latest";
     pi-blackhole = "latest";
     pi-cliproxyapi-provider = "latest";
     pi-subagents = "latest";
