@@ -107,7 +107,7 @@ in
       ${cfg.cpaApiKeySecret} = { };
     };
 
-    home.file = (import ./_subagents.nix) // {
+    home.file = {
       ".pi/agent/extensions/blackhole-worker-retry.ts".source =
         ./extensions/blackhole-worker-retry.ts;
       ".pi/agent/extensions/opencode-live.ts".source = ./extensions/opencode-live.ts;
