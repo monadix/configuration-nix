@@ -46,6 +46,12 @@ let
     opencodeGoApiKey = secretCommand "${pkgs.coreutils}/bin/cat" "opencode-api-key";
     exaApiKey = secretCommand "${pkgs.coreutils}/bin/cat" "exa-api-key";
   };
+  goalSettings = json.generate "pi-goal.json" {
+    continuationLimits = {
+      automaticTurns = null;
+      noProgressTurns = 3;
+    };
+  };
   blackhole = json.generate "pi-blackhole-config.json" {
     compaction = "auto";
     compactionEngine = "blackhole";
@@ -136,6 +142,7 @@ in
         config.lib.file.mkOutOfStoreSymlink config.sops.templates."pi-cliproxyapi-provider.json".path;
       ".pi/agent/pi-blackhole/pi-blackhole-config.json".source = blackhole;
       ".pi/agent/blackhole-worker-roles.json".source = workerRoles;
+      ".pi/agent/pi-goal.json".source = goalSettings;
     };
 
     sops.templates."pi-cliproxyapi-provider.json".content = builtins.toJSON ({
