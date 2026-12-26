@@ -4,6 +4,7 @@
 
   pkgs,
   pkgsStable,
+  inputs,
 
   ... 
 }:
@@ -28,12 +29,13 @@
     evince
     feh
     firefox
-    pkgsStable.gimp
+    inputs.freesmlauncher.packages.${system}.default
+    gimp
     gnumake
     htop
     just
     krita
-    pkgsStable.libreoffice
+    libreoffice
     mpv
     obs-studio
     obsidian
@@ -82,7 +84,7 @@
     enable = true;
 
     theme = {
-      package = pkgsStable.nordic;
+      package = pkgs.nordic;
       name = "Nordic";
     };
     gtk3.extraConfig.gtk-error-bell = false;

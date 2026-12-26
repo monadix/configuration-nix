@@ -6,7 +6,7 @@
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/26.11";
 
     webkit-dev.url = "github:monadix/webkitgtk-4.1-libwebrtc-nix";
 
@@ -42,6 +42,11 @@
 
     home-manager = {
       url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    freesmlauncher = {
+      url = "github:freesmteam/freesmlauncher";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
