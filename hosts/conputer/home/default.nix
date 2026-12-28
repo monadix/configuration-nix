@@ -1,1 +1,3 @@
-{ ... }: {}
+{ ... }: {
+  luakit.forceDmabufShm = true;
+}
