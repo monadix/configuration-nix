@@ -1,3 +1,3 @@
 { ... }: {
-  luakit.forceDmabufShm = true;
+  luakit.disableDmabufRenderer = true;
 }

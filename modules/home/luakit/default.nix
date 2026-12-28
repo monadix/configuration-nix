@@ -21,27 +21,27 @@ let
     '';
   });
 
-  luakit = if config.luakit.forceDmabufShm then
+  luakit = if config.luakit.disableDmabufRenderer then
     pkgs.symlinkJoin {
-      name = "luakit-shm";
+      name = "luakit-wrapped";
       paths = [ luakitUnwrapped ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         rm $out/bin/luakit
         makeWrapper ${luakitUnwrapped}/bin/luakit $out/bin/luakit \
-          --set WEBKIT_DMABUF_RENDERER_FORCE_SHM 1
+          --set WEBKIT_DISABLE_DMABUF_RENDERER 1
       '';
     }
   else
     luakitUnwrapped;
 in
 {
-  options.luakit.forceDmabufShm = lib.mkOption {
+  options.luakit.disableDmabufRenderer = lib.mkOption {
     type = lib.types.bool;
     default = false;
     description = ''
-      Wrap luakit to force WebKitGTK's DMA-BUF renderer to use shared memory.
-      Works around blank pages with the NVIDIA driver under X11.
+      Wrap luakit with WEBKIT_DISABLE_DMABUF_RENDERER=1 to avoid WebKitGTK
+      rendering problems with the NVIDIA driver under X11.
     '';
   };
 
