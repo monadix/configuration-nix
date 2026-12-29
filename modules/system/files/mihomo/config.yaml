@@ -148,3 +148,4 @@ rules:
 - DOMAIN-SUFFIX,pachca.com,RU-AUTO
 - DOMAIN-SUFFIX,bitrix24.com,RU-AUTO
 - DOMAIN-SUFFIX,kontur.host,RU-AUTO
+- DOMAIN-SUFFIX,stepik.org,RU-AUTO
