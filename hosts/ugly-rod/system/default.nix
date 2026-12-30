@@ -54,5 +54,6 @@
 
   services.blueman.enable = true;
   services.tlp.enable = true;
+  services.upower.enable = true;
   services.fwupd.enable = true;
 }
