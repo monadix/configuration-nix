@@ -55,6 +55,7 @@ let
   blackhole = json.generate "pi-blackhole-config.json" {
     compaction = "auto";
     compactionEngine = "blackhole";
+    midRunCompaction = "resume";
     observerModel = {
       provider = "opencode-go";
       id = "hy4-flash";
